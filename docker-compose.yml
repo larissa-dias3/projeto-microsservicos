@@ -1,0 +1,85 @@
+services:
+  postgres-produtos:
+    image: postgres:17-alpine
+    container_name: postgres-produtos
+    environment:
+      POSTGRES_DB: produto_db
+      POSTGRES_USER: ${DB_USERNAME:-quarkus}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-quarkus}
+    ports:
+      - "${POSTGRES_PRODUTOS_PORT:-5433}:5432"
+    volumes:
+      - pg_produtos_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-quarkus} -d produto_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - microsservicos-net
+
+  postgres-pedidos:
+    image: postgres:17-alpine
+    container_name: postgres-pedidos
+    environment:
+      POSTGRES_DB: pedido_db
+      POSTGRES_USER: ${DB_USERNAME:-quarkus}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-quarkus}
+    ports:
+      - "${POSTGRES_PEDIDOS_PORT:-5434}:5432"
+    volumes:
+      - pg_pedidos_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-quarkus} -d pedido_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - microsservicos-net
+
+  produtos:
+    build:
+      context: ./produtos
+      dockerfile: Dockerfile
+    container_name: produtos-service
+    depends_on:
+      postgres-produtos:
+        condition: service_healthy
+    environment:
+      HTTP_PORT: 8082
+      DB_URL: jdbc:postgresql://postgres-produtos:5432/produto_db
+      DB_USERNAME: ${DB_USERNAME:-quarkus}
+      DB_PASSWORD: ${DB_PASSWORD:-quarkus}
+    ports:
+      - "8082:8082"
+    networks:
+      - microsservicos-net
+
+  pedidos:
+    build:
+      context: ./pedidos
+      dockerfile: Dockerfile
+    container_name: pedidos-service
+    depends_on:
+      postgres-pedidos:
+        condition: service_healthy
+      produtos:
+        condition: service_started
+    environment:
+      HTTP_PORT: 8081
+      DB_URL: jdbc:postgresql://postgres-pedidos:5432/pedido_db
+      DB_USERNAME: ${DB_USERNAME:-quarkus}
+      DB_PASSWORD: ${DB_PASSWORD:-quarkus}
+      PRODUTOS_URL: http://produtos:8082
+    ports:
+      - "8081:8081"
+    networks:
+      - microsservicos-net
+
+networks:
+  microsservicos-net:
+    driver: bridge
+
+volumes:
+  pg_produtos_data:
+  pg_pedidos_data:
