@@ -9,11 +9,21 @@ Solução backend RESTful em arquitetura de microsserviços desenvolvida em Java
 
 ---
 
-## 1. Como Executar o Projeto
+## 1. Como Executar o Projeto (`prod` vs `dev`)
 
-> **Importante:** Escolha **apenas uma** das duas opções abaixo (não rode as duas ao mesmo tempo, pois ambas usam as portas `8081` e `8082`).
+O projeto suporta dois perfis do Quarkus, ambos utilizando PostgreSQL via Docker. **Escolha apenas uma opção por vez** (não execute as duas juntas, pois ambas usam as portas `8081` e `8082`):
 
-### Opção 1 — Docker Compose (Recomendada — basta rodar este comando)
+| Característica | Opção 1 — Docker Compose (Perfil `prod`) | Opção 2 — Modo Desenvolvimento (Perfil `dev`) |
+| :--- | :--- | :--- |
+| **Comando** | `docker compose up --build` (na raiz) | `./mvnw quarkus:dev` (em `produtos` e `pedidos`) |
+| **Quando usar** | **Recomendada para rodar e apresentar o projeto** | Apenas para desenvolver com *live reload* |
+| **Banco PostgreSQL** | Containers `postgres-produtos` e `postgres-pedidos` com **volumes persistentes** | **Quarkus Dev Services** sobe containers temporários (apagados ao encerrar) |
+| **Requisitos na máquina** | Apenas **Docker** (não precisa de Java/Maven) | **Docker** + **Java 25** |
+| **Recursos extras** | Aplicação compilada em container (pronta para produção) | *Live reload* e Dev UI (`/q/dev`) |
+
+---
+
+### Opção 1 — Docker Compose (Perfil `prod` — Recomendada)
 Pré-requisito: **Docker** (Docker Desktop ou Docker Engine). **Não** é necessário rodar `./mvnw`, nem instalar Java, Maven ou PostgreSQL na máquina.
 
 Na raiz do projeto, execute:
@@ -22,7 +32,7 @@ Na raiz do projeto, execute:
 docker compose up --build
 ```
 
-Isso compila e sobe automaticamente os 4 containers:
+Isso compila as imagens multi-stage e sobe automaticamente os 4 containers em perfil **`prod`**:
 - `postgres-produtos` (banco `produto_db`, porta host `5433` para não conflitar com PostgreSQL local na `5432`)
 - `postgres-pedidos` (banco `pedido_db`, porta host `5434`)
 - `produtos` (porta `8082`)
@@ -36,7 +46,7 @@ docker compose up -d --build
 # Ver status dos containers
 docker compose ps
 
-# Parar e remover containers (mantém os dados do banco)
+# Parar e remover containers (mantém os dados salvos nos volumes)
 docker compose down
 
 # Parar, remover containers e zerar os bancos de dados
@@ -45,22 +55,35 @@ docker compose down -v
 
 ---
 
-### Opção 2 — Modo Desenvolvimento sem Docker Compose (Quarkus Dev Services)
-Use esta opção **somente se quiser desenvolver com live reload** (sem rodar `docker compose up`). Com o Docker aberto na máquina, o **Quarkus Dev Services** sobe um PostgreSQL automaticamente para cada serviço:
+### Opção 2 — Modo Desenvolvimento (Perfil `dev` + Quarkus Dev Services)
+Use esta opção caso queira desenvolver com *live reload* e acesso à Dev UI do Quarkus.
 
-**Terminal 1 — Produtos (porta 8082):**
-```bash
-cd produtos
-./mvnw quarkus:dev
-```
+1. **Se o Docker Compose estiver rodando, pare-o primeiro** (para liberar as portas `8081` e `8082`), mantendo o Docker aberto:
+   ```bash
+   docker compose down
+   ```
 
-**Terminal 2 — Pedidos (porta 8081):**
-```bash
-cd pedidos
-./mvnw quarkus:dev
-```
+2. **Abra dois terminais** e suba cada microsserviço:
 
-*(No Windows PowerShell, use `.\mvnw.cmd quarkus:dev`.)*
+   **Terminal 1 — Produtos (porta 8082):**
+   ```bash
+   cd produtos
+   ./mvnw quarkus:dev
+   ```
+
+   **Terminal 2 — Pedidos (porta 8081):**
+   ```bash
+   cd pedidos
+   ./mvnw quarkus:dev
+   ```
+
+   *(No Windows PowerShell, use `.\mvnw.cmd quarkus:dev`.)*
+
+3. O Quarkus ativará o perfil **`dev`**, subirá automaticamente um container PostgreSQL temporário (`postgres:17-alpine`) para cada serviço e disponibilizará a Dev UI em:
+   - `http://localhost:8082/q/dev` (Produtos)
+   - `http://localhost:8081/q/dev` (Pedidos)
+
+   Para encerrar, pressione `q` (ou `Ctrl + C`) em cada terminal — os bancos temporários são removidos automaticamente.
 
 ---
 
