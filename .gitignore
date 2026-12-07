@@ -1,0 +1,22 @@
+# Build outputs
+target/
+bin/
+*.class
+*.jar
+*.war
+*.log
+
+# Ambiente e variaveis locais
+.env
+
+# IDEs e editores
+.vscode/
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
