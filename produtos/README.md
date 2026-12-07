@@ -1,16 +1,16 @@
 # Microsserviço de Produtos (`produtos-service`)
 
-Responsável pelo cadastro e consulta de produtos no catálogo (porta `8082`, banco PostgreSQL `produto_db`).
+Serviço responsável pelo cadastro e consulta de produtos no catálogo (porta `8082`, banco PostgreSQL `produto_db`).
 
 ## Endpoints
-- `GET /produtos` — Lista todos os produtos (`USER`, `ADMIN`)
-- `GET /produtos/{id}` — Busca um produto por ID (`USER`, `ADMIN`)
-- `POST /produtos` — Cadastra um novo produto (`ADMIN`)
-- `GET /q/health` — Health checks (`liveness` e `readiness`)
-- `GET /q/metrics` — Métricas Prometheus
+- `GET /produtos`: lista todos os produtos (`USER`, `ADMIN`)
+- `GET /produtos/{id}`: busca um produto por ID (`USER`, `ADMIN`)
+- `POST /produtos`: cadastra um novo produto (`ADMIN`)
+- `GET /q/health`: health checks (`liveness` e `readiness`)
+- `GET /q/metrics`: métricas Prometheus
 
 ## Execução
-- Com Docker Compose (na raiz do repositório): `docker compose up --build`
-- Em modo dev (com Quarkus Dev Services no Docker): `./mvnw quarkus:dev` (ou `.\mvnw.cmd quarkus:dev` no Windows)
+- Docker Compose (na raiz): `docker compose up --build`
+- Modo dev: `./mvnw quarkus:dev` (Windows: `.\mvnw.cmd quarkus:dev`)
 
-Para instruções completas do sistema, consulte o [README.md](../README.md) na raiz do projeto.
+Documentação geral em [README.md](../README.md).

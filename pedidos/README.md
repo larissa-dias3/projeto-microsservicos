@@ -1,17 +1,17 @@
 # Microsserviço de Pedidos (`pedidos-service`)
 
-Responsável pela geração de tokens JWT e pela criação, listagem e consulta detalhada de pedidos com comunicação via REST Client para o microsserviço de produtos (porta `8081`, banco PostgreSQL `pedido_db`).
+Serviço responsável pela autenticação JWT e pela criação, listagem e consulta detalhada de pedidos com integração via REST Client ao serviço de produtos (porta `8081`, banco PostgreSQL `pedido_db`).
 
 ## Endpoints
-- `POST /auth/token` — Gera token JWT (público)
-- `GET /pedidos` — Lista todos os pedidos (`USER`, `ADMIN`)
-- `GET /pedidos/{id}` — Busca detalhes do pedido por ID consultando o serviço de produtos via REST Client (`USER`, `ADMIN`)
-- `POST /pedidos` — Cria um novo pedido validando os produtos via REST Client (`USER`, `ADMIN`)
-- `GET /q/health` — Health checks (`liveness` e `readiness`)
-- `GET /q/metrics` — Métricas Prometheus
+- `POST /auth/token`: geração de token JWT (público)
+- `GET /pedidos`: lista todos os pedidos (`USER`, `ADMIN`)
+- `GET /pedidos/{id}`: busca detalhes do pedido por ID consultando o serviço de produtos via REST Client (`USER`, `ADMIN`)
+- `POST /pedidos`: cria um novo pedido validando os produtos via REST Client (`USER`, `ADMIN`)
+- `GET /q/health`: health checks (`liveness` e `readiness`)
+- `GET /q/metrics`: métricas Prometheus
 
 ## Execução
-- Com Docker Compose (na raiz do repositório): `docker compose up --build`
-- Em modo dev (com Quarkus Dev Services no Docker): `./mvnw quarkus:dev` (ou `.\mvnw.cmd quarkus:dev` no Windows)
+- Docker Compose (na raiz): `docker compose up --build`
+- Modo dev: `./mvnw quarkus:dev` (Windows: `.\mvnw.cmd quarkus:dev`)
 
-Para instruções completas do sistema, consulte o [README.md](../README.md) na raiz do projeto.
+Documentação geral em [README.md](../README.md).

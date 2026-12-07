@@ -1,4 +1,4 @@
-# Etapa 1: Build da aplicacao Quarkus com Maven e Java 25
+# Build
 FROM maven:3.9-eclipse-temurin-25 AS build
 WORKDIR /build
 
@@ -8,7 +8,7 @@ RUN mvn -B dependency:go-offline
 COPY src ./src
 RUN mvn -B package -DskipTests
 
-# Etapa 2: Runtime leve (UBI 9 OpenJDK 25)
+# Runtime
 FROM registry.access.redhat.com/ubi9/openjdk-25-runtime:1.24
 
 ENV LANGUAGE='en_US:en'
